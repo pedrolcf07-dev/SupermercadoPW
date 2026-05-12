@@ -4,7 +4,7 @@
 
 @section('conteudo')
 <h1>Produto #{{ $p->id }}</h1>
-<form method="POST" action="{{ route('prod.salvar', ['id' => $p->id]) }}">
+<form method="POST" action="{{ route('prod.salvar', ['id' => $p->id]) }}" enctype="multipart/form-data">
     @csrf
     <div class="form-floating mb-3">
     <input type="text" class="form-control" 
@@ -28,8 +28,9 @@
     >{{ $c->nome }}</option>
     @endforeach
     </select>
-
+    <img src="{{ asset($p->url) }}" width="64px">
+    <input type="file" name="imagem"><br>
     <input type="submit" value="Salvar" 
-        class="btn btn-success" />
+        class="mt-3 btn btn-success" />
 </form>
 @endsection

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Produto;
 use App\Models\Categoria;
+use App\Http\Requests\ProdutosRequest;
+use Illuminate\Support\Str;
 
 class ProdutosController extends Controller
 {
@@ -46,7 +48,7 @@ class ProdutosController extends Controller
             ]);
     }
 
-    function salvar(Request $req, $id=null){
+    function salvar(ProdutosRequest $req, $id=null){
         if ($id) {
             $p = Produto::findOrFail($id);
             $operacao = "alterado";
@@ -59,6 +61,17 @@ class ProdutosController extends Controller
         $p->estoque = $req->estoque;
         $p->categoria_id = $req->categoria_id;
         $p->save();
+
+        if ($req->hasFile('imagem')){
+            $imagem = $req->file('imagem');
+            $nome_arquivo = "{$p->nome} {$p->id}";
+            $nome_arquivo = Str::of($nome_arquivo)->slug('-');
+            $nome_arquivo = $nome_arquivo . "." . $imagem->extension();
+
+            $nome_arquivo = $imagem->storeAs('produtos', $nome_arquivo, 'public');
+            $p->url = "/upload/$nome_arquivo";
+            $p->save();
+        }       
 
         session()->flash("mensagem", "O produto {$p->nome} foi {$operacao} com sucesso.");
 
